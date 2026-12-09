@@ -44,14 +44,28 @@ class AddressBookMain:
         return details
 
     # Adds a new contact to the address book.
+   
+    # Continuously adds contacts to the address book until the user stops.
     @staticmethod
     def add_contact(address_book):
 
-        details = AddressBookMain.collect_contact_details()
+        while True:
 
-        contact = Contact(**details)
+            print("\n----- Add New Contact -----")
 
-        address_book.add_contact(contact)
+            details = AddressBookMain.collect_contact_details()
+
+            contact = Contact(**details)
+
+            address_book.add_contact(contact)
+
+            choice = input(
+                "\nDo you want to add another contact? (yes/no): "
+            ).strip().lower()
+
+            if choice not in ("yes", "y"):
+                break
+
 
     # Searches and edits an existing contact.
     @staticmethod
