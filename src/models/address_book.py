@@ -42,3 +42,19 @@ class AddressBook:
         contact.update_details(details)
         print("Contact updated successfully!")
         return True
+
+    
+    # Deletes an existing contact using first name and last name.
+    def delete_contact(self, first_name, last_name):
+
+        contact = self.find_contact(first_name, last_name)
+
+        if contact is None:
+            print("Contact not found!")
+            return False
+
+        self.contacts.remove(contact)
+
+        print("Contact deleted successfully!")
+        return True
+

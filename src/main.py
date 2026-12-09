@@ -73,6 +73,15 @@ class AddressBookMain:
 
         address_book.edit_contact(first_name, last_name, details)
 
+    # Searches and deletes an existing contact.
+    @staticmethod
+    def delete_contact(address_book):
+
+        first_name = input("Enter first name to delete: ").strip()
+        last_name = input("Enter last name to delete: ").strip()
+
+        address_book.delete_contact(first_name, last_name)
+
     # Displays the application menu and handles user selections.
     @staticmethod
     def main():
@@ -86,7 +95,8 @@ class AddressBookMain:
             print("\n----- Address Book Menu -----")
             print("1. Add Contact")
             print("2. Edit Contact")
-            print("3. Exit")
+            print("3. Delete Contact")
+            print("4. Exit")
 
             choice = input("Enter your choice: ").strip()
 
@@ -97,12 +107,14 @@ class AddressBookMain:
                 AddressBookMain.edit_contact(address_book)
 
             elif choice == "3":
+                AddressBookMain.delete_contact(address_book)
+
+            elif choice == "4":
                 print("Exiting Address Book System...")
                 break
 
             else:
                 print("Invalid choice! Try again.")
-
 
 if __name__ == "__main__":
     AddressBookMain.main()
