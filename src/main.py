@@ -1,12 +1,79 @@
+
+"""
+AddressBookMain
+
+Entry point of the Address Book System.
+Handles console interactions and coordinates
+contact operations with the AddressBook model.
+"""
+
 from models.contact import Contact
 from models.address_book import AddressBook
 
-"""
-Entry point for the Address Book System.
-"""
 
 class AddressBookMain:
 
+    # Collects contact details from the console.
+    @staticmethod
+    def collect_contact_details(existing_contact=None):
+
+        fields = [
+            ("first_name", "First name"),
+            ("last_name", "Last name"),
+            ("address", "Address"),
+            ("city", "City"),
+            ("state", "State"),
+            ("zip_code", "ZIP code"),
+            ("phone", "Phone number"),
+            ("email", "Email")
+        ]
+
+        details = {}
+
+        for attribute, label in fields:
+
+            if existing_contact is None:
+                details[attribute] = input(f"Enter {label}: ").strip()
+
+            else:
+                current_value = getattr(existing_contact, attribute)
+                value = input(f"Enter {label} [{current_value}]: ").strip()
+
+                details[attribute] = value if value else current_value
+
+        return details
+
+    # Adds a new contact to the address book.
+    @staticmethod
+    def add_contact(address_book):
+
+        details = AddressBookMain.collect_contact_details()
+
+        contact = Contact(**details)
+
+        address_book.add_contact(contact)
+
+    # Searches and edits an existing contact.
+    @staticmethod
+    def edit_contact(address_book):
+
+        first_name = input("Enter first name to search: ").strip()
+        last_name = input("Enter last name to search: ").strip()
+
+        contact = address_book.find_contact(first_name, last_name)
+
+        if contact is None:
+            print("Contact not found!")
+            return
+
+        print("\nContact found! Enter updated details.")
+        print("Press Enter to retain the existing value.\n")
+
+        details = AddressBookMain.collect_contact_details(contact)
+
+        address_book.edit_contact(first_name, last_name, details)
+
+    # Displays the application menu and handles user selections.
     @staticmethod
     def main():
 
@@ -14,21 +81,27 @@ class AddressBookMain:
 
         address_book = AddressBook("Personal")
 
-        first_name = input("Enter first name: ")
-        last_name = input("Enter last name: ")
-        address = input("Enter address: ")
-        city = input("Enter city: ")
-        state = input("Enter state: ")
-        zip_code = input("Enter ZIP code: ")
-        phone = input("Enter phone number: ")
-        email = input("Enter email: ")
+        while True:
 
-        contact = Contact(
-            first_name, last_name, address,
-            city, state, zip_code, phone, email
-        )
+            print("\n----- Address Book Menu -----")
+            print("1. Add Contact")
+            print("2. Edit Contact")
+            print("3. Exit")
 
-        address_book.add_contact(contact)
+            choice = input("Enter your choice: ").strip()
+
+            if choice == "1":
+                AddressBookMain.add_contact(address_book)
+
+            elif choice == "2":
+                AddressBookMain.edit_contact(address_book)
+
+            elif choice == "3":
+                print("Exiting Address Book System...")
+                break
+
+            else:
+                print("Invalid choice! Try again.")
 
 
 if __name__ == "__main__":
