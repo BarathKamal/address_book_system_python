@@ -15,10 +15,13 @@ class AddressBook:
         self.name = name
         self.contacts = []
 
-    # Adds a new contact to the address book.
+    # Add a contact only if it does not already exist.
     def add_contact(self, contact):
+        if any(existing == contact for existing in self.contacts):
+            return False
+
         self.contacts.append(contact)
-        print("Contact added successfully!")
+        return True
 
     # Searches for a contact using first name and last name.
     def find_contact(self, first_name, last_name):

@@ -43,8 +43,6 @@ class AddressBookMain:
                 details[attribute] = value if value else current_value
 
         return details
-
-    # Adds a new contact to the address book.
    
     # Continuously adds contacts to the address book until the user stops.
     @staticmethod
@@ -58,7 +56,10 @@ class AddressBookMain:
 
             contact = Contact(**details)
 
-            address_book.add_contact(contact)
+            if address_book.add_contact(contact):
+                print("Contact added successfully!")
+            else:
+                print("Duplicate contact! This person already exists.")
 
             choice = input(
                 "\nDo you want to add another contact? (yes/no): "

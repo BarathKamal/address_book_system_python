@@ -23,6 +23,16 @@ class Contact:
         self.phone = phone
         self.email = email
 
+    # Compare two contacts using their first and last names.
+    def __eq__(self, other):
+        if not isinstance(other, Contact):
+            return False
+
+        return (
+            self.first_name.lower() == other.first_name.lower()
+            and self.last_name.lower() == other.last_name.lower()
+        )
+
     # Updates the existing contact with the provided details.
     def update_details(self, details):
         for key, value in details.items():
