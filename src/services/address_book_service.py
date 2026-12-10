@@ -83,3 +83,28 @@ class AddressBookService:
         if search_type == "state":
             return list(self.state_person_dictionary.get(search_value, []))
         return []
+
+    # Counts contacts grouped by city or state using the existing location index.
+    def count_contacts_by_location(self, search_type):
+        search_type = search_type.strip().casefold()
+
+        if search_type == "city":
+            location_index = self.city_person_dictionary
+            location_attribute = "city"
+        elif search_type == "state":
+            location_index = self.state_person_dictionary
+            location_attribute = "state"
+        else:
+            return {}
+
+        counts = {}
+
+        for entries in location_index.values():
+            if not entries:
+                continue
+
+            location = getattr(entries[0][1], location_attribute).strip()
+            if location:
+                counts[location] = len(entries)
+
+        return counts

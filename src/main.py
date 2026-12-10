@@ -174,6 +174,30 @@ class AddressBookMain:
         for book_name, contact in results:
             print(f"\nAddress Book: {book_name}")
             print(contact)
+
+    # Prompts for a city or state and displays each location's contact count.
+    @staticmethod
+    def display_contact_counts(address_book_service):
+        search_type = normalize_search_type(
+            input("Count contacts by (city/state): ")
+        )
+
+        if search_type is None:
+            print("Invalid search type.")
+            return
+
+        counts = address_book_service.count_contacts_by_location(search_type)
+
+        if not counts:
+            print(f"No contacts found with a {search_type}.")
+            return
+
+        print(f"\n----- Contact Counts by {search_type.title()} -----")
+
+        for location, count in sorted(
+            counts.items(), key=lambda item: item[0].casefold()
+        ):
+            print(f"{location}: {count}")
     
     # Displays the application menu and manages multiple address books.
     @staticmethod
@@ -195,7 +219,8 @@ class AddressBookMain:
             print("4. Delete Contact")
             print("5. Display Address Books")
             print("6. Search Contacts by City/State")
-            print("7. Exit")
+            print("7. Count Contacts by City/State")
+            print("8. Exit")
 
             choice = input("Enter your choice: ").strip()
 
@@ -227,6 +252,9 @@ class AddressBookMain:
                 AddressBookMain.search_contacts(address_book_service)
 
             elif choice == "7":
+                AddressBookMain.display_contact_counts(address_book_service)
+
+            elif choice == "8":
                 print("Exiting Address Book System...")
                 break
 
