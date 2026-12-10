@@ -8,8 +8,11 @@ contact operations with the AddressBook model.
 """
 
 from models.contact import Contact
-from models.address_book import AddressBook
 from models.address_book_system import AddressBookSystem
+from services.address_book_service import AddressBookService
+from services.address_book_system_service import AddressBookSystemService
+from services.contact_service import ContactService
+from utils.input_validator import is_non_empty, normalize_search_type
 
 
 class AddressBookMain:
@@ -46,7 +49,7 @@ class AddressBookMain:
    
     # Continuously adds contacts to the address book until the user stops.
     @staticmethod
-    def add_contact(address_book):
+    def add_contact(address_book, address_book_service):
 
         while True:
 
@@ -56,7 +59,7 @@ class AddressBookMain:
 
             contact = Contact(**details)
 
-            if address_book.add_contact(contact):
+            if address_book_service.add_contact(address_book, contact):
                 print("Contact added successfully!")
             else:
                 print("Duplicate contact! This person already exists.")
@@ -71,12 +74,12 @@ class AddressBookMain:
 
     # Searches and edits an existing contact.
     @staticmethod
-    def edit_contact(address_book):
+    def edit_contact(address_book, address_book_service):
 
         first_name = input("Enter first name to search: ").strip()
         last_name = input("Enter last name to search: ").strip()
 
-        contact = address_book.find_contact(first_name, last_name)
+        contact = address_book_service.find_contact(address_book, first_name, last_name)
 
         if contact is None:
             print("Contact not found!")
@@ -87,35 +90,42 @@ class AddressBookMain:
 
         details = AddressBookMain.collect_contact_details(contact)
 
-        address_book.edit_contact(first_name, last_name, details)
+        if address_book_service.edit_contact(address_book, first_name, last_name, details):
+            print("Contact updated successfully!")
 
     # Searches and deletes an existing contact.
     @staticmethod
-    def delete_contact(address_book):
+    def delete_contact(address_book, address_book_service):
 
         first_name = input("Enter first name to delete: ").strip()
         last_name = input("Enter last name to delete: ").strip()
 
-        address_book.delete_contact(first_name, last_name)
+        if address_book_service.delete_contact(address_book, first_name, last_name):
+            print("Contact deleted successfully!")
+        else:
+            print("Contact not found!")
 
 
     # Creates a new address book using a name entered by the user.
     @staticmethod
-    def create_address_book(system):
+    def create_address_book(system_service):
 
         name = input("Enter address book name: ").strip()
 
-        if not name:
+        if not is_non_empty(name):
             print("Address book name cannot be empty!")
             return
 
-        system.add_address_book(name)
+        if system_service.add_address_book(name):
+            print(f"Address book '{name}' created successfully!")
+        else:
+            print("Address book already exists!")
 
     # Displays all available address books.
     @staticmethod
-    def display_address_books(system):
+    def display_address_books(system_service):
 
-        names = system.get_address_book_names()
+        names = system_service.get_address_book_names()
 
         if not names:
             print("No address books available!")
@@ -128,13 +138,13 @@ class AddressBookMain:
 
     # Retrieves an address book selected by the user.
     @staticmethod
-    def select_address_book(system):
+    def select_address_book(system_service):
 
-        AddressBookMain.display_address_books(system)
+        AddressBookMain.display_address_books(system_service)
 
         name = input("\nEnter address book name: ").strip()
 
-        address_book = system.get_address_book(name)
+        address_book = system_service.get_address_book(name)
 
         if address_book is None:
             print("Address book not found!")
@@ -142,6 +152,28 @@ class AddressBookMain:
 
         return address_book
 
+    # Search contacts across all address books by city or state.
+    @staticmethod
+    def search_contacts(address_book_service):
+        search_type = normalize_search_type(input("Search by (city/state): "))
+
+        if search_type is None:
+            print("Invalid search type.")
+            return
+
+        search_value = input(f"Enter {search_type}: ").strip()
+
+        results = address_book_service.search_contacts(
+            search_type, search_value
+        )
+
+        if not results:
+            print("No matching contacts found.")
+            return
+
+        for book_name, contact in results:
+            print(f"\nAddress Book: {book_name}")
+            print(contact)
     
     # Displays the application menu and manages multiple address books.
     @staticmethod
@@ -150,44 +182,51 @@ class AddressBookMain:
         print("Welcome to Address Book System!")
 
         system = AddressBookSystem()
+        system_service = AddressBookSystemService(system)
+        contact_service = ContactService()
+        address_book_service = AddressBookService(system, contact_service)
 
         while True:
 
-            print("\n----- Address Book System -----")
+            print("\n===== ADDRESS BOOK SYSTEM =====")
             print("1. Create Address Book")
             print("2. Add Contact")
             print("3. Edit Contact")
             print("4. Delete Contact")
             print("5. Display Address Books")
-            print("6. Exit")
+            print("6. Search Contacts by City/State")
+            print("7. Exit")
 
             choice = input("Enter your choice: ").strip()
 
             if choice == "1":
-                AddressBookMain.create_address_book(system)
+                AddressBookMain.create_address_book(system_service)
 
             elif choice == "2":
-                address_book = AddressBookMain.select_address_book(system)
+                address_book = AddressBookMain.select_address_book(system_service)
 
                 if address_book:
-                    AddressBookMain.add_contact(address_book)
+                    AddressBookMain.add_contact(address_book, address_book_service)
 
             elif choice == "3":
-                address_book = AddressBookMain.select_address_book(system)
+                address_book = AddressBookMain.select_address_book(system_service)
 
                 if address_book:
-                    AddressBookMain.edit_contact(address_book)
+                    AddressBookMain.edit_contact(address_book, address_book_service)
 
             elif choice == "4":
-                address_book = AddressBookMain.select_address_book(system)
+                address_book = AddressBookMain.select_address_book(system_service)
 
                 if address_book:
-                    AddressBookMain.delete_contact(address_book)
+                    AddressBookMain.delete_contact(address_book, address_book_service)
 
             elif choice == "5":
-                AddressBookMain.display_address_books(system)
+                AddressBookMain.display_address_books(system_service)
 
             elif choice == "6":
+                AddressBookMain.search_contacts(address_book_service)
+
+            elif choice == "7":
                 print("Exiting Address Book System...")
                 break
 
