@@ -118,3 +118,25 @@ class AddressBookService:
             )
         )
         return address_book.contacts
+
+    # Sorts contacts by city, state, or ZIP, then by each person's name.
+    def sort_contacts_by_location(self, address_book, sort_by):
+        sort_by = sort_by.strip().casefold()
+        sort_attributes = {
+            "city": "city",
+            "state": "state",
+            "zip": "zip_code",
+        }
+        attribute = sort_attributes.get(sort_by)
+
+        if attribute is None:
+            return None
+
+        address_book.contacts.sort(
+            key=lambda contact: (
+                getattr(contact, attribute).strip().casefold(),
+                contact.first_name.casefold(),
+                contact.last_name.casefold(),
+            )
+        )
+        return address_book.contacts

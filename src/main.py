@@ -12,7 +12,11 @@ from models.address_book_system import AddressBookSystem
 from services.address_book_service import AddressBookService
 from services.address_book_system_service import AddressBookSystemService
 from services.contact_service import ContactService
-from utils.input_validator import is_non_empty, normalize_search_type
+from utils.input_validator import (
+    is_non_empty,
+    normalize_search_type,
+    normalize_sort_field,
+)
 
 
 class AddressBookMain:
@@ -212,6 +216,32 @@ class AddressBookMain:
 
         for contact in contacts:
             print(contact)
+
+    # Prompts for a location field and displays contacts sorted by that field.
+    @staticmethod
+    def sort_contacts_by_location(address_book, address_book_service):
+        sort_by = normalize_sort_field(input("Sort by (city/state/zip): "))
+
+        if sort_by is None:
+            print("Invalid sort field.")
+            return
+
+        contacts = address_book_service.sort_contacts_by_location(
+            address_book, sort_by
+        )
+
+        if not contacts:
+            print("This address book has no contacts.")
+            return
+
+        sort_label = "ZIP" if sort_by == "zip" else sort_by.title()
+        print(
+            f"\n----- Contacts in {address_book.name}, "
+            f"Sorted by {sort_label} -----"
+        )
+
+        for contact in contacts:
+            print(contact)
     
     # Displays the application menu and manages multiple address books.
     @staticmethod
@@ -235,7 +265,8 @@ class AddressBookMain:
             print("6. Search Contacts by City/State")
             print("7. Count Contacts by City/State")
             print("8. Sort Contacts by Name")
-            print("9. Exit")
+            print("9. Sort Contacts by City/State/ZIP")
+            print("10. Exit")
 
             choice = input("Enter your choice: ").strip()
 
@@ -278,6 +309,14 @@ class AddressBookMain:
                     )
 
             elif choice == "9":
+                address_book = AddressBookMain.select_address_book(system_service)
+
+                if address_book:
+                    AddressBookMain.sort_contacts_by_location(
+                        address_book, address_book_service
+                    )
+
+            elif choice == "10":
                 print("Exiting Address Book System...")
                 break
 
