@@ -108,3 +108,13 @@ class AddressBookService:
                 counts[location] = len(entries)
 
         return counts
+
+    # Sorts an address book's contacts alphabetically by first and last name.
+    def sort_contacts_by_name(self, address_book):
+        address_book.contacts.sort(
+            key=lambda contact: (
+                contact.first_name.casefold(),
+                contact.last_name.casefold(),
+            )
+        )
+        return address_book.contacts

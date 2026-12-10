@@ -198,6 +198,20 @@ class AddressBookMain:
             counts.items(), key=lambda item: item[0].casefold()
         ):
             print(f"{location}: {count}")
+
+    # Sorts and displays the contacts in the selected address book.
+    @staticmethod
+    def sort_contacts_by_name(address_book, address_book_service):
+        contacts = address_book_service.sort_contacts_by_name(address_book)
+
+        if not contacts:
+            print("This address book has no contacts.")
+            return
+
+        print(f"\n----- Contacts in {address_book.name}, Sorted by Name -----")
+
+        for contact in contacts:
+            print(contact)
     
     # Displays the application menu and manages multiple address books.
     @staticmethod
@@ -220,7 +234,8 @@ class AddressBookMain:
             print("5. Display Address Books")
             print("6. Search Contacts by City/State")
             print("7. Count Contacts by City/State")
-            print("8. Exit")
+            print("8. Sort Contacts by Name")
+            print("9. Exit")
 
             choice = input("Enter your choice: ").strip()
 
@@ -255,6 +270,14 @@ class AddressBookMain:
                 AddressBookMain.display_contact_counts(address_book_service)
 
             elif choice == "8":
+                address_book = AddressBookMain.select_address_book(system_service)
+
+                if address_book:
+                    AddressBookMain.sort_contacts_by_name(
+                        address_book, address_book_service
+                    )
+
+            elif choice == "9":
                 print("Exiting Address Book System...")
                 break
 
