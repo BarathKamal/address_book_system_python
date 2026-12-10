@@ -38,6 +38,7 @@ class Contact:
         for key, value in details.items():
             setattr(self, key, value)
 
+    # Formats the contact's details for readable console output.
     def __str__(self):
         return (
             f"{self.first_name} {self.last_name}\n"
